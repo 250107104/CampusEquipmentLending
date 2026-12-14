@@ -2,6 +2,18 @@
 
 Campus Equipment Lending: pages, forms, responsive styling and accessibility.
 Plain **HTML + CSS + vanilla JavaScript**, no frameworks, no build step.
+## Contribution — Student 3 (Yeldana)
+
+**Role:** Frontend pages, forms, responsive styling and accessibility.
+
+What I built:
+- **Pages:** login, catalogue, equipment details, my loans, profile, 404
+- **Coordinator pages:** loan requests (issue / reject / return), inventory, add & edit equipment form
+- **Forms:** client-side validation, error summary, per-field error messages, live preview of equipment card
+- **Design system:** blue colour palette, dark & light theme, reusable components (cards, status badges, buttons, dialogs, toasts)
+- **Responsive layout:** desktop, tablet and mobile; bottom navigation on phones; tables turn into cards on small screens
+- **Accessibility:** semantic HTML, labels for every input, `aria-*` attributes, keyboard navigation, visible focus, skip link, reduced-motion support
+- **Mock API** (`js/api.js`) so the interface works before the backend is connected — prepared for Student 4 to replace with real API calls
 
 ## Run
 
