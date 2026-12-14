@@ -9,7 +9,7 @@ Students browse an equipment catalogue and request to borrow units. A coordinato
 
 ## Status
 
-Backend: auth, equipment catalogue CRUD and the lending workflow are done, with 35 tests. Frontend: login, register and logout so far; the catalogue and loan pages are still to build. Data model: [docs/erd.md](docs/erd.md).
+Backend and the final frontend (`front2/`) are integrated with PostgreSQL. Registration, login/logout, equipment CRUD, borrowing, issue and return, personal loan history and role-based access were checked manually. All 35 backend tests passed on a separate PostgreSQL database (14 December 2026). Public deployment is not yet verified. Data model: [docs/erd.md](docs/erd.md).
 
 ## Project structure
 
@@ -28,19 +28,21 @@ backend/
     cli.py           admin commands (make-coordinator)
   alembic/           migrations
   tests/             pytest (uses a separate PostgreSQL database)
-frontend/
-  index.html login.html register.html
+front2/              Final integrated frontend (serve this directory)
+  index.html register.html catalogue.html equipment.html
+  my-loans.html requests.html manage.html equipment-form.html profile.html
   css/style.css
-  js/config.js       API base URL
-  js/api.js          apiFetch, buildApiError, token and logout helpers
+  js/api.js          Fetch API client, API base URL, authentication
+  js/common.js       Shared UI helpers and access guards
+  js/pages/         Page-specific logic
 docs/erd.md
 ```
 
 ## Setup (local)
 
-You need Python 3.12 or newer and PostgreSQL.
+Use Python 3.13 and PostgreSQL (local or Neon). The final frontend requires no build step.
 
-1. Create two databases, one for the app and one for tests:
+1. Create two databases, one for the app and one for tests, if they do not already exist. For the shared Neon instance, use the database names and connection strings supplied securely by the team:
    ```sql
    CREATE DATABASE lending;
    CREATE DATABASE lending_test;
@@ -52,17 +54,21 @@ You need Python 3.12 or newer and PostgreSQL.
    .venv\Scripts\activate          # macOS/Linux: source .venv/bin/activate
    pip install -r requirements.txt
    copy .env.example .env          # macOS/Linux: cp .env.example .env, then fill it in
+   # Set DATABASE_URL and a separate TEST_DATABASE_URL; generate JWT_SECRET
+   # with: python -c "import secrets; print(secrets.token_urlsafe(48))"
+   # Never commit .env. Coordinate shared database migrations with the team.
    alembic upgrade head
    uvicorn app.main:app --reload   # http://127.0.0.1:8000/docs
    ```
 3. Start the frontend, in a second terminal:
    ```bash
-   cd frontend
-   python -m http.server 5500      # open http://127.0.0.1:5500
+   cd front2
+   python3 -m http.server 5500      # open http://127.0.0.1:5500
    ```
    VS Code Live Server on port 5500 also works. Whatever origin you use must be listed in `CORS_ORIGINS`.
 4. Make a coordinator: register in the UI, then run:
    ```bash
+   # From backend/, with its virtual environment active; authorized admins only.
    python -m app.cli make-coordinator you@example.com
    ```
    Roles are never accepted from the browser.
@@ -71,8 +77,10 @@ You need Python 3.12 or newer and PostgreSQL.
 
 ```bash
 cd backend
-pytest
+python -m pytest -v
 ```
+Recorded result: **35 passed in 244.73s** (14 December 2026).
+
 The tests rebuild the schema in `TEST_DATABASE_URL` from the migrations: they downgrade to base, then upgrade to head. Each test runs in a transaction that is rolled back afterwards. Never point `TEST_DATABASE_URL` at real data.
 
 Use the `make_user` fixture to get auth headers for a test user:
@@ -165,8 +173,9 @@ Environment variables:
 Migrations run on every start, so a merged migration reaches Neon with the next deploy. The free tier sleeps when idle; the first request after that takes about a minute.
 
 **Frontend: Vercel**
-- Root directory `frontend`, no build step.
-- Put the Render URL in `DEPLOYED_API` in `frontend/js/config.js`.
+- Root directory `front2`, no build step.
+- Replace the local `BASE` URL in `front2/js/api.js` with the HTTPS Render backend URL before deployment. Configure the exact Vercel origin in the backend `CORS_ORIGINS`.
+- Verify registration, login and the lending workflow again after deployment.
 
 ## Team and contributions
 
@@ -175,8 +184,8 @@ Migrations run on every start, so a merged migration reaches Neon with the next 
 | Student 1 | Models, migrations, ERD, DB tests | |
 | Student 2 | Backend CRUD, business rules, API tests | |
 | Student 3 | Frontend pages, styling, accessibility | |
-| Student 4 | Frontend–API integration, UI states, README | |
+| Student 4 | Frontend–API integration, UI states, README | Fetch API, JWT login/registration, real catalogue and loan workflow, manual integration checks, separate test database and test run, documentation |
 
 ## AI-use statement
 
-The initial boilerplate was generated with Claude Code (Anthropic) and reviewed by the team. TODO: list any further significant AI assistance and how it was verified.
+The initial boilerplate was generated with Claude Code (Anthropic) and reviewed by the team. ChatGPT assisted Student 4 with API integration code, troubleshooting, test setup and documentation. The integration was checked manually in the browser against FastAPI and PostgreSQL; the backend suite reported 35 passing tests. Other team members should document their own contributions and any additional AI assistance before submission.
