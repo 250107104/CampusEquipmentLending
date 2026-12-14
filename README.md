@@ -9,8 +9,7 @@ Students browse an equipment catalogue and request to borrow units. A coordinato
 
 ## Status
 
-Boilerplate only. Working now: register, log in, `GET /users/me`, the coordinator role, the `users` migration, 8 backend tests, and the frontend login, register and logout pages.
-Still to build: the `equipment` and `loans` models, routers, services and tests, plus the catalogue and loan pages. See [docs/erd.md](docs/erd.md).
+Backend: auth, equipment catalogue CRUD and the lending workflow are done, with 26 tests. Frontend: login, register and logout so far; the catalogue and loan pages are still to build. Data model: [docs/erd.md](docs/erd.md).
 
 ## Project structure
 
@@ -76,7 +75,7 @@ pytest
 ```
 The tests rebuild the schema in `TEST_DATABASE_URL` from the migrations: they downgrade to base, then upgrade to head. Each test runs in a transaction that is rolled back afterwards. Never point `TEST_DATABASE_URL` at real data.
 
-Required tests still to add: creating the main resource, and rejecting another user's change to it. Use the `make_user` fixture:
+Use the `make_user` fixture to get auth headers for a test user:
 ```python
 def test_student_cannot_create_equipment(client, make_user):
     headers = make_user("bob")              # role="coordinator" for a coordinator
@@ -91,14 +90,52 @@ alembic revision --autogenerate -m "add equipment"   # after editing models; imp
 alembic upgrade head
 ```
 
-## API (so far)
+## API
 
-| Method | Path | Auth | Result |
+All endpoints except register, token and health need `Authorization: Bearer <token>`. Errors are JSON `{"detail": "..."}`. For a 422, `detail` is a list of field errors.
+
+**Auth**
+
+| Method | Path | Who | Result |
 |---|---|---|---|
-| POST | /auth/register | – | 201 UserPublic · 409 duplicate · 422 invalid |
-| POST | /auth/token | – | 200 `{access_token, token_type}` (form data: `username`=email, `password`) · 401 |
-| GET | /users/me | Bearer | 200 UserPublic · 401 |
-| GET | /health | – | 200 |
+| POST | /auth/register | anyone | 201 User · 409 email/username taken · 422 |
+| POST | /auth/token | anyone | 200 `{access_token, token_type}` (form data: `username`=email, `password`) · 401 |
+| GET | /users/me | logged in | 200 User `{id, email, username, role}` |
+| GET | /health | anyone | 200 |
+
+**Equipment**: one record is one physical unit.
+
+| Method | Path | Who | Result |
+|---|---|---|---|
+| GET | /equipment?category=&q=&available= | logged in | 200 Equipment[] (`q` searches the name) |
+| GET | /equipment/{id} | logged in | 200 Equipment · 404 |
+| POST | /equipment | coordinator | 201 Equipment · 409 serial number exists · 422 |
+| PATCH | /equipment/{id} | coordinator | 200 Equipment (send only the fields that change) · 409 · 422 |
+| DELETE | /equipment/{id} | coordinator | 204 · 409 if it has loan history |
+
+Equipment: `{id, name, category, serial_number, description, available, created_at}`
+
+**Loans**
+
+```
+requested --issue--> issued --return--> returned
+requested --reject--> rejected
+requested --cancel--> cancelled   (borrower only)
+```
+
+| Method | Path | Who | Result |
+|---|---|---|---|
+| POST | /loans `{equipment_id}` | logged in | 201 Loan · 404 · 409 unit on loan or you already requested it |
+| GET | /loans/me | logged in | 200 Loan[] (own history, newest first) |
+| GET | /loans?status= | coordinator | 200 Loan[] |
+| POST | /loans/{id}/issue | coordinator | 200 Loan · 409 wrong status or unit already on loan |
+| POST | /loans/{id}/reject | coordinator | 200 Loan · 409 |
+| POST | /loans/{id}/return | coordinator | 200 Loan · 409 |
+| POST | /loans/{id}/cancel | the borrower | 200 Loan · 403 not yours · 409 |
+
+Loan: `{id, status, requested_at, issued_at, returned_at, equipment: {id, name, serial_number}, borrower: {id, username}}`
+
+Any other user gets 403 on a coordinator endpoint. A missing or expired token gets 401.
 
 ## Deployment (to be decided)
 
