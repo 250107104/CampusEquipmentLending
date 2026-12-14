@@ -1,6 +1,6 @@
 /* Real FastAPI client. The database, permissions and loan transitions live on the server. */
 (function () {
-  const BASE = 'http://127.0.0.1:8000'; // Replace with deployed backend URL when deploying.
+  const BASE = 'https://campus-equipment-api.onrender.com';// Replace with deployed backend URL when deploying.
   const TOKEN_KEY = 'sdu.jwt.v1';
   let user = null;
   class ApiError extends Error {
