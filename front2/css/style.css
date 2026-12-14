@@ -668,6 +668,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .detail { display: grid; grid-template-columns: 1.5fr 1fr; gap: 1.5rem; align-items: start; }
 .detail__main { overflow: hidden; padding: 0; }
 .detail__media { height: 260px; border-radius: 0; }
+.detail__media .tag-card__photo { object-fit: contain; background: var(--bg-2); }
 .detail__media .tag-card__icon { width: 110px; height: 110px; }
 .detail__media::after { width: 240px; height: 240px; }
 .detail__info { padding: 1.75rem; }
