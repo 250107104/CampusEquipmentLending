@@ -137,11 +137,36 @@ Loan: `{id, status, requested_at, issued_at, returned_at, equipment: {id, name, 
 
 Any other user gets 403 on a coordinator endpoint. A missing or expired token gets 401.
 
-## Deployment (to be decided)
+## Deployment
 
-- **Neon:** create a project and copy its connection string into `DATABASE_URL`, using the `postgresql+psycopg://` scheme with `?sslmode=require`.
-- **Render (backend):** root directory `backend`. Build command `pip install -r requirements.txt`. Start command `alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port $PORT`. Set `DATABASE_URL`, `JWT_SECRET` and `CORS_ORIGINS` (your Vercel URL) as environment variables.
-- **Vercel (frontend):** root directory `frontend`, no build step. Set `DEPLOYED_API` in `frontend/js/config.js` to the Render URL.
+**Database: Neon**
+- Copy the connection string. Plain `postgresql://...` works: the backend switches it to the psycopg driver itself.
+- Keep `?sslmode=require`.
+- Use a separate database or branch for `TEST_DATABASE_URL`, never the shared one.
+
+**Backend: Render web service**
+
+| Setting | Value |
+|---|---|
+| Root directory | `backend` |
+| Build command | `pip install -r requirements.txt` |
+| Start command | `alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port $PORT` |
+| Health check path | `/health` |
+| Python | 3.13, from `.python-version` in the repo root |
+
+Environment variables:
+
+| Variable | Value |
+|---|---|
+| `DATABASE_URL` | the Neon connection string |
+| `JWT_SECRET` | at least 32 random characters; the app refuses to start otherwise |
+| `CORS_ORIGINS` | the exact Vercel URL, e.g. `https://your-app.vercel.app` |
+
+Migrations run on every start, so a merged migration reaches Neon with the next deploy. The free tier sleeps when idle; the first request after that takes about a minute.
+
+**Frontend: Vercel**
+- Root directory `frontend`, no build step.
+- Put the Render URL in `DEPLOYED_API` in `frontend/js/config.js`.
 
 ## Team and contributions
 
