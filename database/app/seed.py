@@ -14,7 +14,7 @@ NO_PASSWORD = "!"
 
 USERS = [
     ("Coordinator", "coordinator@campus.test", UserRole.COORDINATOR),
-    ("Ayana", "250107104@sdu.edu.kz", UserRole.STUDENT),
+    ("Ayana", "student@campus.test", UserRole.STUDENT),
 ]
 
 # (префикс кода, название, категория, количество единиц, описание)
