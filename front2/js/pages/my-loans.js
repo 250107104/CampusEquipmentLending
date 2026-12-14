@@ -1,6 +1,6 @@
 /* Мои выдачи: активные и история */
-(function () {
-  if (!UI.requireAuth()) return;
+(async function () {
+  if (!await UI.requireAuth()) return;
   const { $, $$, esc, stamp, loanTrack, timeAgo, emptyState, errorState, toast, icon, iconFor } = UI;
   const content = $('#content');
   const isActive = (l) => l.status === 'requested' || l.status === 'issued';
@@ -31,13 +31,12 @@
             <h2 class="loan__title">${loan.equipment
               ? `<a href="equipment.html?id=${encodeURIComponent(loan.equipment.id)}">${esc(loan.equipment.name)}</a>`
               : 'Deleted item'}</h2>
-            <p class="muted small">Requested ${timeAgo(loan.requestedAt)} · “${esc(loan.purpose)}”</p>
+            <p class="muted small">Requested ${timeAgo(loan.requestedAt)}</p>
             </div>
           </div>
           ${stamp(loan.status)}
         </div>
         ${loanTrack(loan)}
-        ${loan.note ? `<p class="loan__note">${icon('info')}<span><strong>Coordinator:</strong> ${esc(loan.note)}</span></p>` : ''}
         ${loan.status === 'requested' ? `<button type="button" class="btn btn--ghost btn--sm" data-cancel="${esc(loan.id)}">Cancel request</button>` : ''}
       </li>`).join('')}</ul>`;
 

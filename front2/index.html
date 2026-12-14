@@ -52,30 +52,13 @@
               <input id="email" type="email" autocomplete="email" inputmode="email" placeholder="name@sdu.edu.kz" required />
             </div>
           </div>
+          <div class="field"><label for="password" class="field__label">Password</label><input id="password" type="password" autocomplete="current-password" required /></div>
+          <p id="auth-error" role="alert" class="field__error" hidden></p>
           <button type="submit" class="btn btn--primary btn--block btn--lg" id="login-btn">Sign in <svg class="i" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></button>
         </form>
 
-        <p class="divider">Demo accounts</p>
-        <ul class="demo__list">
-            <li><button type="button" class="demo__btn" data-email="aruzhan@sdu.edu.kz">
-              <span class="avatar" aria-hidden="true">AB</span>
-              <span class="demo__text"><span class="demo__name">Aruzhan Bekova</span><span class="demo__email">aruzhan@sdu.edu.kz</span></span>
-              <span class="role role--student">student</span>
-              <svg class="i" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg>
-            </button></li>
-            <li><button type="button" class="demo__btn" data-email="dias@sdu.edu.kz">
-              <span class="avatar" aria-hidden="true">DN</span>
-              <span class="demo__text"><span class="demo__name">Dias Nurlanov</span><span class="demo__email">dias@sdu.edu.kz</span></span>
-              <span class="role role--student">student</span>
-              <svg class="i" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg>
-            </button></li>
-            <li><button type="button" class="demo__btn" data-email="coordinator@sdu.edu.kz">
-              <span class="avatar" aria-hidden="true">MS</span>
-              <span class="demo__text"><span class="demo__name">Madina Seitkali</span><span class="demo__email">coordinator@sdu.edu.kz</span></span>
-              <span class="role role--coordinator">coordinator</span>
-              <svg class="i" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg>
-            </button></li>
-        </ul>
+        <p class="divider">New to the portal?</p>
+        <a href="register.html" class="btn btn--ghost btn--block">Create account</a>
       </div>
     </section>
   </main>

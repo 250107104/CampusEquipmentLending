@@ -77,12 +77,12 @@
             <div class="field">
               <label for="assetTag" class="field__label">Asset tag <span class="field__req" aria-hidden="true">*</span></label>
               <p class="field__hint" id="assetTag-hint">Printed on the sticker, e.g. CAM-0042</p>
-              <input id="assetTag" name="assetTag" class="mono upper" required autocomplete="off" spellcheck="false" aria-describedby="assetTag-hint" />
+              <input id="assetTag" name="assetTag" maxlength="50" class="mono upper" required autocomplete="off" spellcheck="false" aria-describedby="assetTag-hint" />
             </div>
             <div class="field">
               <label for="name" class="field__label">Name <span class="field__req" aria-hidden="true">*</span></label>
               <p class="field__hint" id="name-hint">Brand and model</p>
-              <input id="name" name="name" required autocomplete="off" aria-describedby="name-hint" />
+              <input id="name" name="name" maxlength="150" required autocomplete="off" aria-describedby="name-hint" />
             </div>
           </div>
 
@@ -91,38 +91,20 @@
             <div class="form-grid">
               <div class="field">
                 <label for="category" class="field__label">Category <span class="field__req" aria-hidden="true">*</span></label>
-                <select id="category" name="category" required>
-                  <option value="">Choose…</option>
-                  <option>Camera</option>
-                  <option>Laptop</option>
-                  <option>Audio</option>
-                  <option>Lighting</option>
-                  <option>VR</option>
-                  <option>Projector</option>
-                  <option>Tripod</option>
-                </select>
+                <input id="category" name="category" required maxlength="80" list="categories" /><datalist id="categories"><option>Cameras</option><option>Laptops</option><option>Audio</option><option>Projectors</option><option>Lenses</option><option>Tablets</option><option>Tripods and Lighting</option><option>Accessories</option><option>VR</option></datalist>
               </div>
               <div class="field">
-                <label for="location" class="field__label">Location <span class="field__req" aria-hidden="true">*</span></label>
-                <input id="location" name="location" required placeholder="e.g. Media Lab · B-104" />
+                <label for="imageUrl" class="field__label">Image path (optional)</label><input id="imageUrl" name="imageUrl" maxlength="500" placeholder="/images/example.jpg" />
               </div>
             </div>
           </div>
 
-          <div class="form-section">
-            <fieldset class="radio-cards" id="condition">
-              <legend class="field__label">Condition <span class="field__req" aria-hidden="true">*</span></legend>
-              <label class="radio-card"><input type="radio" name="condition" value="new" /><span>new</span></label>
-              <label class="radio-card"><input type="radio" name="condition" value="good" checked /><span>good</span></label>
-              <label class="radio-card"><input type="radio" name="condition" value="fair" /><span>fair</span></label>
-              <label class="radio-card"><input type="radio" name="condition" value="worn" /><span>worn</span></label>
-            </fieldset>
-          </div>
+
 
           <div class="form-section field">
             <label for="description" class="field__label">Description</label>
             <p class="field__hint" id="description-hint">What's in the kit, accessories, notes</p>
-            <textarea id="description" name="description" rows="4" aria-describedby="description-hint"></textarea>
+            <textarea id="description" name="description" maxlength="1000" rows="4" aria-describedby="description-hint"></textarea>
           </div>
 
           <div class="form-actions">
@@ -142,8 +124,6 @@
             <div class="tag-card__body">
               <p class="tag-card__cat" id="pv-category">Category</p>
               <p class="tag-card__title" id="pv-name">Item name</p>
-              <p class="tag-card__meta"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg><span id="pv-location">Location</span></p>
-              <div class="cond"><span>Condition</span><span class="cond__meter" id="pv-meter" data-level="3"><i></i><i></i><i></i><i></i></span><span class="cond__value" id="pv-condition">good</span></div>
             </div>
           </article>
           <p class="preview__note">This is how the unit will appear in the catalogue.</p>

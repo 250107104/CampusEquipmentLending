@@ -1,6 +1,6 @@
 /* Координатор: заявки — выдать (Issue), отклонить (Reject), принять возврат (Mark returned) */
-(function () {
-  if (!UI.requireAuth({ coordinator: true })) return;
+(async function () {
+  if (!await UI.requireAuth({ coordinator: true })) return;
   const { $, $$, esc, stamp, timeAgo, formatDateTime, emptyState, errorState, toast, confirmDialog, icon, iconFor } = UI;
   const content = $('#content');
   const LABELS = { requested: 'Pending', issued: 'On loan', all: 'All' };
@@ -25,7 +25,6 @@
         <td data-label="Item"><div class="cell-item"><span class="cell-item__icon" aria-hidden="true">${icon(iconFor(eq?.category))}</span><div><span class="mono small muted">${esc(eq?.assetTag)}</span><br />
           ${eq ? `<a href="equipment.html?id=${encodeURIComponent(eq.id)}">${esc(eq.name)}</a>` : 'Deleted item'}</div></div></td>
         <td data-label="Borrower"><div class="cell-user"><span class="avatar" aria-hidden="true">${esc((loan.user?.name || '?').split(' ').map((p) => p[0]).join(''))}</span><div>${esc(loan.user?.name)}<br /><span class="muted small">${esc(loan.user?.email)}</span></div></div></td>
-        <td data-label="Purpose" class="purpose">${esc(loan.purpose)}</td>
         <td data-label="Requested"><time datetime="${esc(loan.requestedAt)}" title="${formatDateTime(loan.requestedAt)}">${timeAgo(loan.requestedAt)}</time></td>
         <td data-label="Status">${stamp(loan.status, 'sm')}</td>
         <td class="actions">${actions}</td>
@@ -52,7 +51,7 @@
           <caption class="sr-only">Loan requests, ${LABELS[tab]}</caption>
           <thead>
             <tr>
-              <th scope="col">Item</th><th scope="col">Borrower</th><th scope="col">Purpose</th>
+              <th scope="col">Item</th><th scope="col">Borrower</th>
               <th scope="col">Requested</th><th scope="col">Status</th><th scope="col"><span class="sr-only">Actions</span></th>
             </tr>
           </thead>
@@ -72,22 +71,20 @@
       } else if (action === 'reject') {
         const note = await confirmDialog({
           title: 'Reject this request?',
-          description: `${loan.user?.name} asked for ${loan.equipment?.name}. They will see your reason.`,
+          description: `${loan.user?.name} asked for ${loan.equipment?.name}. `,
           confirmLabel: 'Reject request', tone: 'danger',
-          noteLabel: 'Reason (optional)', notePlaceholder: 'e.g. Reserved for exams this week',
         });
         if (note === null) return;
-        await API.rejectLoan(id, note);
+        await API.rejectLoan(id);
         toast('Request rejected.');
       } else if (action === 'return') {
         const note = await confirmDialog({
           title: 'Confirm return',
           description: `${loan.equipment?.name} (${loan.equipment?.assetTag}) from ${loan.user?.name} becomes available again.`,
           confirmLabel: 'Mark returned',
-          noteLabel: 'Condition note (optional)', notePlaceholder: 'e.g. Lens cap missing',
         });
         if (note === null) return;
-        await API.returnLoan(id, note);
+        await API.returnLoan(id);
         toast(`${loan.equipment.assetTag} is back on the shelf.`);
       }
     } catch (err) {

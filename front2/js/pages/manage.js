@@ -1,6 +1,6 @@
 /* Координатор: список техники, редактирование, удаление */
-(function () {
-  if (!UI.requireAuth({ coordinator: true })) return;
+(async function () {
+  if (!await UI.requireAuth({ coordinator: true })) return;
   const { $, $$, esc, stamp, emptyState, errorState, toast, confirmDialog, icon, iconFor } = UI;
   const content = $('#content');
   const search = $('#inv-search');
@@ -21,7 +21,7 @@
           <thead>
             <tr>
               <th scope="col">Asset tag</th><th scope="col">Name</th><th scope="col">Category</th>
-              <th scope="col">Location</th><th scope="col">Condition</th><th scope="col">Status</th>
+              <th scope="col">Status</th>
               <th scope="col"><span class="sr-only">Actions</span></th>
             </tr>
           </thead>
@@ -30,8 +30,6 @@
               <td data-label="Asset tag" class="mono">${esc(e.assetTag)}</td>
               <td data-label="Name"><div class="cell-item"><span class="cell-item__icon" aria-hidden="true">${icon(iconFor(e.category))}</span><a href="equipment.html?id=${encodeURIComponent(e.id)}">${esc(e.name)}</a></div></td>
               <td data-label="Category">${esc(e.category)}</td>
-              <td data-label="Location">${esc(e.location)}</td>
-              <td data-label="Condition">${esc(e.condition)}</td>
               <td data-label="Status">${stamp(e.status, 'sm')}</td>
               <td class="actions">
                 <a href="equipment-form.html?id=${encodeURIComponent(e.id)}" class="btn btn--ghost btn--sm" aria-label="Edit ${esc(e.name)}">${icon('edit')} Edit</a>

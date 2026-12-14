@@ -1,38 +1,16 @@
-/* Страница входа */
-(function () {
-  const { $, $$, setFieldError } = UI;
+(async function () {
+  const { $, setFieldError } = UI;
   const next = UI.param('next') || 'catalogue.html';
-  // Защита от перехода на чужой сайт через ?next=
-  const safeNext = /^[\w-]+\.html(\?.*)?$/.test(next) ? next : 'catalogue.html';
-
-  if (API.currentUser()) { location.replace(safeNext); return; }
-
-  const email = $('#email');
-  const btn = $('#login-btn');
-
-  async function signIn(value) {
-    setFieldError(email, null);
-    if (!/^\S+@\S+\.\S+$/.test(value)) {
-      setFieldError(email, 'Enter your campus email, e.g. name@campus.edu.');
-      email.focus();
-      return;
-    }
-    btn.disabled = true;
-    btn.textContent = 'Signing in…';
-    try {
-      await API.login(value);
-      location.href = safeNext;
-    } catch (err) {
-      setFieldError(email, err.fields?.email || err.message);
-      email.focus();
-      btn.disabled = false;
-      btn.textContent = 'Sign in';
-    }
-  }
-
-  $('#login-form').addEventListener('submit', (e) => { e.preventDefault(); signIn(email.value.trim()); });
-  $$('.demo__btn').forEach((b) => b.addEventListener('click', () => {
-    email.value = b.dataset.email;
-    signIn(b.dataset.email);
-  }));
+  const safeNext = /^(catalogue|equipment|equipment-form|manage|my-loans|requests|profile)\.html(\?.*)?$/.test(next) ? next : 'catalogue.html';
+  const email = $('#email'), password = $('#password'), btn = $('#login-btn'), error = $('#auth-error');
+  function show(message) { error.textContent = message; error.hidden = !message; }
+  try { if (await API.restoreSession()) { location.replace(safeNext); return; } } catch (err) { show(err.message); }
+  $('#login-form').addEventListener('submit', async e => {
+    e.preventDefault(); show(''); setFieldError(email,null); setFieldError(password,null);
+    if (!email.validity.valid || !email.value.trim()) { setFieldError(email,'Enter a valid email.'); email.focus(); return; }
+    if (!password.value) { setFieldError(password,'Enter your password.'); password.focus(); return; }
+    btn.disabled=true; btn.textContent='Signing in…';
+    try { if (!await API.login(email.value.trim(),password.value)) throw new Error('Could not verify your session.'); location.href=safeNext; }
+    catch(err) { show(err.message); btn.disabled=false; btn.textContent='Sign in'; }
+  });
 })();

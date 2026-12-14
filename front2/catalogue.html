@@ -61,7 +61,7 @@
           <form class="hero-search" id="search-form" role="search">
             <svg class="i" aria-hidden="true" focusable="false"><use href="#i-search"/></svg>
             <label for="search" class="sr-only">Search equipment</label>
-            <input id="search" type="search" placeholder="Search by name, asset tag or location…" autocomplete="off" />
+            <input id="search" type="search" placeholder="Search by name, asset tag or category…" autocomplete="off" />
             <button type="submit" class="btn btn--primary">Search</button>
           </form>
           <div class="hero-hints">
@@ -97,7 +97,6 @@
 
       <section class="stats" aria-label="Inventory summary">
         <div class="stat stat--ok"><span class="stat__icon"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-check"/></svg></span><span class="stat__label">Available now</span><span class="stat__value" id="stat-available">–</span><span class="stat__bar"><i id="bar-available"></i></span></div>
-        <div class="stat stat--warn"><span class="stat__icon"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg></span><span class="stat__label">Reserved</span><span class="stat__value" id="stat-reserved">–</span><span class="stat__bar"><i id="bar-reserved"></i></span></div>
         <div class="stat stat--busy"><span class="stat__icon"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-swap"/></svg></span><span class="stat__label">On loan</span><span class="stat__value" id="stat-on_loan">–</span><span class="stat__bar"><i id="bar-on_loan"></i></span></div>
         <div class="stat stat--total"><span class="stat__icon"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-box"/></svg></span><span class="stat__label">Total units</span><span class="stat__value" id="stat-total">–</span><span class="stat__bar"><i id="bar-total"></i></span></div>
       </section>
@@ -163,7 +162,6 @@
           <div class="segmented" role="group" aria-label="Filter by availability" id="status-filter">
             <button type="button" data-status="all" aria-pressed="true">Any</button>
             <button type="button" data-status="available" aria-pressed="false">Available</button>
-            <button type="button" data-status="reserved" aria-pressed="false">Reserved</button>
             <button type="button" data-status="on_loan" aria-pressed="false">On loan</button>
           </div>
         </div>

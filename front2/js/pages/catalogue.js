@@ -1,6 +1,6 @@
 /* Каталог: поиск, категории, фильтр статуса, статистика и кольцо доступности */
-(function () {
-  if (!UI.requireAuth()) return;
+(async function () {
+  if (!await UI.requireAuth()) return;
   const { $, $$, equipmentCard, skeleton, emptyState, errorState, debounce } = UI;
 
   // Фильтры хранятся в адресе (?q=&category=&status=) — ссылкой можно поделиться
@@ -34,7 +34,7 @@
   async function loadOverview() {
     const [stats, all] = await Promise.all([API.getStats(), API.listEquipment()]);
     const total = stats.total || 1;
-    ['available', 'reserved', 'on_loan'].forEach((k) => {
+    ['available', 'on_loan'].forEach((k) => {
       $(`#stat-${k}`).textContent = stats[k];
       $(`#bar-${k}`).style.width = `${(stats[k] / total) * 100}%`;
     });
@@ -51,7 +51,7 @@
     $('[data-count="all"]').textContent = `${all.length} units`;
     $$('[data-count]').forEach((el) => {
       if (el.dataset.count === 'all') return;
-      const n = all.filter((e) => e.category === el.dataset.count).length;
+      const n = all.filter((e) => API.categoryMatches(e.category, el.dataset.count)).length;
       el.textContent = `${n} unit${n === 1 ? '' : 's'}`;
     });
   }
@@ -106,6 +106,6 @@
   $$('#status-filter button').forEach((b) => b.addEventListener('click', () => { state.status = b.dataset.status; update(); }));
 
   syncControls();
-  loadOverview();
+  loadOverview().catch(err => { count.textContent = err.message; });
   load();
 })();

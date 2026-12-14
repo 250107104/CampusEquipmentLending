@@ -1,26 +1,24 @@
 /* Координатор: форма добавления / редактирования техники */
-(function () {
-  if (!UI.requireAuth({ coordinator: true })) return;
+(async function () {
+  if (!await UI.requireAuth({ coordinator: true })) return;
   const { $, $$, esc, setFieldError, toast, setTitle, errorState, iconFor, CONDITION_LEVEL } = UI;
   const id = UI.param('id');
   const editing = Boolean(id);
   const form = $('#equipment-form');
   const summary = $('#error-summary');
-  const LABELS = { assetTag: 'Asset tag', name: 'Name', category: 'Category', location: 'Location', condition: 'Condition' };
-  const ORDER = ['assetTag', 'name', 'category', 'location', 'condition'];
+  const LABELS = { assetTag: 'Asset tag', name: 'Name', category: 'Category', imageUrl: 'Image path', description: 'Description' };
+  const ORDER = ['assetTag', 'name', 'category', 'imageUrl', 'description'];
 
   const fields = {
     assetTag: $('#assetTag'), name: $('#name'), category: $('#category'),
-    location: $('#location'), description: $('#description'),
+    imageUrl: $('#imageUrl'), description: $('#description'),
   };
-  const conditionBox = $('#condition');
-  const getCondition = () => form.querySelector('input[name="condition"]:checked')?.value || '';
 
   function values() {
     return {
-      assetTag: fields.assetTag.value.trim().toUpperCase(),
+      assetTag: fields.assetTag.value.trim(),
       name: fields.name.value, category: fields.category.value,
-      location: fields.location.value, condition: getCondition(),
+      imageUrl: fields.imageUrl.value,
       description: fields.description.value,
     };
   }
@@ -28,16 +26,14 @@
   // Клиентская проверка — те же правила, что на сервере
   function validate(v) {
     const e = {};
-    if (!API.ASSET_TAG_PATTERN.test(v.assetTag)) e.assetTag = 'Use the format ABC-0123.';
+    if (!v.assetTag || v.assetTag.length > 50) e.assetTag = 'Enter an inventory code (1–50 characters).';
     if (!v.name.trim()) e.name = 'Name is required.';
     if (!v.category) e.category = 'Choose a category.';
-    if (!v.location.trim()) e.location = 'Location is required.';
-    if (!v.condition) e.condition = 'Choose a condition.';
     return e;
   }
 
   function showErrors(errors) {
-    ORDER.forEach((k) => setFieldError(k === 'condition' ? conditionBox : fields[k], errors[k]));
+    ORDER.forEach((k) => setFieldError(fields[k], errors[k]));
     const list = ORDER.filter((k) => errors[k]);
     if (!list.length) { summary.hidden = true; return; }
     // Сводка со ссылками на поля получает фокус — скринридер сразу зачитает ошибки
@@ -53,9 +49,6 @@
     $('#pv-tag').textContent = v.assetTag || 'ABC-0000';
     $('#pv-name').textContent = v.name || 'Item name';
     $('#pv-category').textContent = v.category || 'Category';
-    $('#pv-location').textContent = v.location || 'Location';
-    $('#pv-condition').textContent = v.condition;
-    $('#pv-meter').dataset.level = CONDITION_LEVEL[v.condition] || 0;
     $('#pv-icon').setAttribute('href', `#i-${v.category ? iconFor(v.category) : 'box'}`);
     $('#pv-card').dataset.cat = v.category;
   }
@@ -64,7 +57,6 @@
     preview();
     const t = e.target;
     if (t.getAttribute('aria-invalid')) setFieldError(t, null);
-    if (t.name === 'condition') setFieldError(conditionBox, null);
   });
   form.addEventListener('change', preview);
 
@@ -83,7 +75,7 @@
       sessionStorage.setItem('sdu.flash', editing ? `${saved.assetTag} updated.` : `${saved.assetTag} added to the catalogue.`);
       location.href = 'manage.html';
     } catch (err) {
-      if (err.fields) showErrors(err.fields); else toast(err.message, 'error');
+      if (err.fields && Object.keys(err.fields).some(k => ORDER.includes(k))) showErrors(err.fields); else toast(err.message, 'error');
       btn.disabled = false; text.textContent = label;
     }
   });
@@ -98,7 +90,6 @@
       const item = await API.getEquipment(id);
       $('#crumb-current').textContent = item.assetTag;
       Object.keys(fields).forEach((k) => { fields[k].value = item[k] || ''; });
-      $$('input[name="condition"]').forEach((r) => { r.checked = r.value === item.condition; });
       preview();
     } catch (err) {
       $('.form-layout').innerHTML = errorState(err, false);

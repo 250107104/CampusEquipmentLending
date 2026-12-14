@@ -29,7 +29,7 @@
   }
 
   const STATUS_LABEL = {
-    available: 'Available', reserved: 'Reserved', on_loan: 'On loan',
+    available: 'Available', reserved: 'Reserved', on_loan: 'On loan', retired: 'Retired',
     requested: 'Pending', issued: 'Issued', returned: 'Returned', rejected: 'Rejected', cancelled: 'Cancelled',
   };
   const CATEGORY_ICON = { Camera: 'camera', Laptop: 'laptop', Audio: 'audio', Lighting: 'lighting', VR: 'vr', Projector: 'projector', Tripod: 'tripod' };
@@ -37,7 +37,7 @@
 
   // SVG-иконка из спрайта, который вставлен в начало каждой страницы
   const icon = (name, cls = 'i') => `<svg class="${cls}" aria-hidden="true" focusable="false"><use href="#i-${name}"/></svg>`;
-  const iconFor = (category) => CATEGORY_ICON[category] || 'box';
+  const iconFor = (category) => Object.keys(CATEGORY_ICON).find(k => API.categoryMatches(category || '', k)) ? CATEGORY_ICON[Object.keys(CATEGORY_ICON).find(k => API.categoryMatches(category || '', k))] : 'box';
 
   /* ---------- HTML-шаблоны ---------- */
   // Статус-«штамп»: всегда с текстом, поэтому понятен и без цвета
@@ -64,8 +64,7 @@
         <div class="tag-card__body">
           <p class="tag-card__cat">${esc(item.category)}</p>
           <h3 class="tag-card__title"><a class="stretched" href="equipment.html?id=${encodeURIComponent(item.id)}">${esc(item.name)}</a></h3>
-          <p class="tag-card__meta">${icon('pin')}${esc(item.location)}</p>
-          ${conditionMeter(item.condition)}
+          <p class="tag-card__meta">${esc(item.description)}</p>
         </div>
       </article>`;
   }
@@ -117,8 +116,14 @@
   /* ---------- вход и роли ---------- */
   // Вызывается в начале каждой закрытой страницы.
   // Не вошёл → на страницу входа; не координатор на странице координатора → в каталог.
-  function requireAuth({ coordinator = false } = {}) {
-    const user = API.currentUser();
+  async function requireAuth({ coordinator = false } = {}) {
+    let user;
+    try { user = await API.restoreSession(); }
+    catch (err) {
+      document.body.classList.remove('page-hidden');
+      document.body.innerHTML = errorState(err, false) + '<p><a href="index.html">Back to sign in</a></p>';
+      return null;
+    }
     if (!user) {
       const here = location.pathname.split('/').pop() + location.search;
       location.replace(`index.html?next=${encodeURIComponent(here)}`);

@@ -1,7 +1,7 @@
 /* Профиль: данные пользователя, статистика, текущие выдачи, настройки.
    Для координатора — быстрые инструменты: добавить технику, инвентарь, заявки. */
-(function () {
-  const user = UI.requireAuth();
+(async function () {
+  const user = await UI.requireAuth();
   if (!user) return;
   const { $, $$, esc, stamp, icon, iconFor, timeAgo, emptyState, confirmDialog, toast, setTheme } = UI;
 
@@ -44,17 +44,6 @@
 
   $$('[data-theme-choice]').forEach((b) => b.addEventListener('click', () => setTheme(b.dataset.themeChoice)));
   $('#profile-logout').addEventListener('click', () => { API.logout(); location.href = 'index.html'; });
-  $('#reset-demo').addEventListener('click', async () => {
-    const ok = await confirmDialog({
-      title: 'Reset demo data?',
-      description: 'All equipment and loans will be restored to the original demo state.',
-      confirmLabel: 'Reset data', tone: 'danger',
-    });
-    if (ok === null) return;
-    API.resetDemoData();
-    toast('Demo data restored.');
-    loadLoans(); loadTools();
-  });
 
   loadLoans().catch((err) => { $('#current-loans').innerHTML = UI.errorState(err, false); });
   loadTools().catch(() => {});
