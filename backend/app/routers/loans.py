@@ -38,6 +38,6 @@ def return_loan(loan_id: int, db: SessionDep, coordinator: Coordinator):
     return service.return_loan(db, coordinator, loan_id)
 
 
-@router.post("/{loan_id}/cancel", response_model=LoanPublic)
+@router.post("/{loan_id}/cancel", status_code=status.HTTP_204_NO_CONTENT)
 def cancel(loan_id: int, db: SessionDep, user: CurrentUser):
-    return service.cancel_loan(db, user, loan_id)
+    service.cancel_loan(db, user, loan_id)

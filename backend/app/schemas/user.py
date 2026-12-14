@@ -1,9 +1,11 @@
-from pydantic import BaseModel, ConfigDict, EmailStr, Field, SecretStr
+from typing import Annotated
+
+from pydantic import BaseModel, ConfigDict, EmailStr, Field, SecretStr, StringConstraints
 
 
 class UserRegister(BaseModel):
     email: EmailStr
-    username: str = Field(min_length=3, max_length=50, pattern=r"^[A-Za-z0-9_.-]+$")
+    full_name: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=120)]
     password: SecretStr = Field(min_length=8, max_length=128)
 
 
@@ -12,7 +14,7 @@ class UserPublic(BaseModel):
 
     id: int
     email: EmailStr
-    username: str
+    full_name: str
     role: str
 
 

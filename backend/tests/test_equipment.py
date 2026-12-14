@@ -1,6 +1,6 @@
 import pytest
 
-CAMERA = {"name": "Canon EOS R50", "category": "Camera", "serial_number": "CAM-001", "description": "Mirrorless camera"}
+CAMERA = {"name": "Canon EOS R50", "category": "Camera", "inventory_code": "CAM-001", "description": "Mirrorless camera"}
 
 
 @pytest.fixture
@@ -21,12 +21,12 @@ def test_coordinator_creates_equipment(client, coordinator):
     response = create(client, coordinator)
     assert response.status_code == 201
     body = response.json()
-    assert body["serial_number"] == "CAM-001" and body["available"] is True
+    assert body["inventory_code"] == "CAM-001" and body["available"] is True
 
 
 def test_student_cannot_create_update_or_delete_equipment(client, coordinator, student):
     equipment_id = create(client, coordinator).json()["id"]
-    assert create(client, student, serial_number="CAM-002").status_code == 403
+    assert create(client, student, inventory_code="CAM-002").status_code == 403
     assert client.patch(f"/equipment/{equipment_id}", json={"name": "Mine"}, headers=student).status_code == 403
     assert client.delete(f"/equipment/{equipment_id}", headers=student).status_code == 403
 
@@ -51,7 +51,7 @@ def test_update_null_name_rejected(client, coordinator):
 
 def test_crud_and_filters(client, coordinator, student):
     camera_id = create(client, coordinator).json()["id"]
-    create(client, coordinator, name="Tripod", category="Accessory", serial_number="TRI-001")
+    create(client, coordinator, name="Tripod", category="Accessory", inventory_code="TRI-001")
 
     response = client.patch(f"/equipment/{camera_id}", json={"description": "Kit lens included"}, headers=coordinator)
     assert response.status_code == 200 and response.json()["description"] == "Kit lens included"

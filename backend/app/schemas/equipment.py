@@ -9,10 +9,11 @@ STRIP = ConfigDict(str_strip_whitespace=True)
 class EquipmentCreate(BaseModel):
     model_config = STRIP
 
-    name: str = Field(min_length=1, max_length=100)
-    category: str = Field(min_length=1, max_length=50)
-    serial_number: str = Field(min_length=1, max_length=50)
+    name: str = Field(min_length=1, max_length=150)
+    category: str = Field(min_length=1, max_length=80)
+    inventory_code: str = Field(min_length=1, max_length=50)
     description: str = Field("", max_length=1000)
+    image_url: str | None = Field(None, max_length=500)
 
 
 class EquipmentUpdate(BaseModel):
@@ -20,10 +21,12 @@ class EquipmentUpdate(BaseModel):
 
     model_config = STRIP
 
-    name: str = Field(None, min_length=1, max_length=100)
-    category: str = Field(None, min_length=1, max_length=50)
-    serial_number: str = Field(None, min_length=1, max_length=50)
+    name: str = Field(None, min_length=1, max_length=150)
+    category: str = Field(None, min_length=1, max_length=80)
+    inventory_code: str = Field(None, min_length=1, max_length=50)
     description: str = Field(None, max_length=1000)
+    image_url: str | None = Field(None, max_length=500)  # explicit null removes the picture
+    is_active: bool = None  # false retires the unit
 
 
 class EquipmentSummary(BaseModel):
@@ -31,11 +34,13 @@ class EquipmentSummary(BaseModel):
 
     id: int
     name: str
-    serial_number: str
+    inventory_code: str
 
 
 class EquipmentPublic(EquipmentSummary):
     category: str
-    description: str
+    description: str | None
+    image_url: str | None
+    is_active: bool
     available: bool
     created_at: datetime

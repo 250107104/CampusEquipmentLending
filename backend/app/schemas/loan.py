@@ -5,7 +5,7 @@ from pydantic import BaseModel, ConfigDict
 
 from app.schemas.equipment import EquipmentSummary
 
-LoanStatus = Literal["requested", "issued", "returned", "rejected", "cancelled"]
+LoanStatus = Literal["requested", "issued", "returned", "rejected"]
 
 
 class LoanCreate(BaseModel):
@@ -16,7 +16,7 @@ class BorrowerSummary(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
     id: int
-    username: str
+    full_name: str
 
 
 class LoanPublic(BaseModel):
@@ -25,7 +25,7 @@ class LoanPublic(BaseModel):
     id: int
     status: LoanStatus
     requested_at: datetime
-    issued_at: datetime | None
+    decided_at: datetime | None
     returned_at: datetime | None
     equipment: EquipmentSummary
     borrower: BorrowerSummary

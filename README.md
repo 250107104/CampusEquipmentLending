@@ -9,7 +9,7 @@ Students browse an equipment catalogue and request to borrow units. A coordinato
 
 ## Status
 
-Backend: auth, equipment catalogue CRUD and the lending workflow are done, with 26 tests. Frontend: login, register and logout so far; the catalogue and loan pages are still to build. Data model: [docs/erd.md](docs/erd.md).
+Backend: auth, equipment catalogue CRUD and the lending workflow are done, with 35 tests. Frontend: login, register and logout so far; the catalogue and loan pages are still to build. Data model: [docs/erd.md](docs/erd.md).
 
 ## Project structure
 
@@ -98,9 +98,9 @@ All endpoints except register, token and health need `Authorization: Bearer <tok
 
 | Method | Path | Who | Result |
 |---|---|---|---|
-| POST | /auth/register | anyone | 201 User · 409 email/username taken · 422 |
+| POST | /auth/register `{email, full_name, password}` | anyone | 201 User · 409 email taken · 422 |
 | POST | /auth/token | anyone | 200 `{access_token, token_type}` (form data: `username`=email, `password`) · 401 |
-| GET | /users/me | logged in | 200 User `{id, email, username, role}` |
+| GET | /users/me | logged in | 200 User `{id, email, full_name, role}` |
 | GET | /health | anyone | 200 |
 
 **Equipment**: one record is one physical unit.
@@ -109,31 +109,31 @@ All endpoints except register, token and health need `Authorization: Bearer <tok
 |---|---|---|---|
 | GET | /equipment?category=&q=&available= | logged in | 200 Equipment[] (`q` searches the name) |
 | GET | /equipment/{id} | logged in | 200 Equipment · 404 |
-| POST | /equipment | coordinator | 201 Equipment · 409 serial number exists · 422 |
+| POST | /equipment | coordinator | 201 Equipment · 409 inventory code exists · 422 |
 | PATCH | /equipment/{id} | coordinator | 200 Equipment (send only the fields that change) · 409 · 422 |
-| DELETE | /equipment/{id} | coordinator | 204 · 409 if it has loan history |
+| DELETE | /equipment/{id} | coordinator | 204 · 409 if it has loan history (retire it with `PATCH {"is_active": false}`) |
 
-Equipment: `{id, name, category, serial_number, description, available, created_at}`
+Equipment: `{id, name, category, inventory_code, description, image_url, is_active, available, created_at}`. The list shows only active units.
 
 **Loans**
 
 ```
 requested --issue--> issued --return--> returned
 requested --reject--> rejected
-requested --cancel--> cancelled   (borrower only)
+requested --cancel--> (deleted)   (borrower only)
 ```
 
 | Method | Path | Who | Result |
 |---|---|---|---|
-| POST | /loans `{equipment_id}` | logged in | 201 Loan · 404 · 409 unit on loan or you already requested it |
+| POST | /loans `{equipment_id}` | logged in | 201 Loan · 404 · 409 unit not available or you already requested it |
 | GET | /loans/me | logged in | 200 Loan[] (own history, newest first) |
 | GET | /loans?status= | coordinator | 200 Loan[] |
 | POST | /loans/{id}/issue | coordinator | 200 Loan · 409 wrong status or unit already on loan |
 | POST | /loans/{id}/reject | coordinator | 200 Loan · 409 |
 | POST | /loans/{id}/return | coordinator | 200 Loan · 409 |
-| POST | /loans/{id}/cancel | the borrower | 200 Loan · 403 not yours · 409 |
+| POST | /loans/{id}/cancel | the borrower | 204 · 403 not yours · 409 |
 
-Loan: `{id, status, requested_at, issued_at, returned_at, equipment: {id, name, serial_number}, borrower: {id, username}}`
+Loan: `{id, status, requested_at, decided_at, returned_at, equipment: {id, name, inventory_code}, borrower: {id, full_name}}`
 
 Any other user gets 403 on a coordinator endpoint. A missing or expired token gets 401.
 

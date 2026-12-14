@@ -5,7 +5,7 @@
 
 import sys
 
-from sqlalchemy import select
+from sqlalchemy import func, select
 
 from app.db import SessionLocal
 from app.models import User
@@ -13,7 +13,7 @@ from app.models import User
 
 def make_coordinator(email: str) -> None:
     with SessionLocal() as db:
-        user = db.scalar(select(User).where(User.email == email.lower()))
+        user = db.scalar(select(User).where(func.lower(User.email) == email.lower()))
         if user is None:
             sys.exit(f"No user with email {email}. Register first.")
         user.role = "coordinator"

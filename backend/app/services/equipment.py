@@ -5,12 +5,12 @@ from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from app.models import Equipment
+from app.models import Equipment, Loan
 from app.schemas.equipment import EquipmentCreate, EquipmentUpdate
 
 
 def list_equipment(db: Session, category: str | None, q: str | None, available: bool | None) -> list[Equipment]:
-    query = select(Equipment).order_by(Equipment.name, Equipment.id)
+    query = select(Equipment).where(Equipment.is_active).order_by(Equipment.name, Equipment.id)
     if category:
         query = query.where(Equipment.category == category)
     if q:
@@ -38,16 +38,23 @@ def _commit(db: Session, conflict_message: str) -> None:
 def create_equipment(db: Session, data: EquipmentCreate) -> Equipment:
     equipment = Equipment(**data.model_dump())
     db.add(equipment)
-    _commit(db, "Serial number already exists")
+    _commit(db, "Inventory code already exists")
     db.refresh(equipment)
     return equipment
 
 
 def update_equipment(db: Session, equipment_id: int, data: EquipmentUpdate) -> Equipment:
-    equipment = get_equipment(db, equipment_id)
+    # Locked so that a unit cannot be retired while it is being issued (see loans.issue_loan).
+    equipment = db.get(Equipment, equipment_id, with_for_update=True)
+    if equipment is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Equipment not found")
+    if data.is_active is False and db.scalar(
+        select(Loan.id).where(Loan.equipment_id == equipment_id, Loan.status == "issued")
+    ):
+        raise HTTPException(status.HTTP_409_CONFLICT, "This unit is on loan; record the return first")
     for field, value in data.model_dump(exclude_unset=True).items():
         setattr(equipment, field, value)
-    _commit(db, "Serial number already exists")
+    _commit(db, "Inventory code already exists")
     db.refresh(equipment)
     return equipment
 

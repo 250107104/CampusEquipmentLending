@@ -58,7 +58,7 @@ def make_user(db):
     password_hash = hash_password(PASSWORD)
 
     def make(username: str, role: str = "student") -> dict[str, str]:
-        user = User(username=username, email=f"{username}@example.com", password_hash=password_hash, role=role)
+        user = User(full_name=username, email=f"{username}@example.com", password_hash=password_hash, role=role)
         db.add(user)
         db.flush()
         return {"Authorization": f"Bearer {create_access_token(user.id)}"}

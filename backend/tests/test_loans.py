@@ -18,7 +18,7 @@ def bob(make_user):
 
 @pytest.fixture
 def camera_id(client, coordinator):
-    body = {"name": "Canon EOS R50", "category": "Camera", "serial_number": "CAM-001"}
+    body = {"name": "Canon EOS R50", "category": "Camera", "inventory_code": "CAM-001"}
     return client.post("/equipment", json=body, headers=coordinator).json()["id"]
 
 
@@ -40,7 +40,7 @@ def test_full_lending_flow(client, coordinator, alice, camera_id):
     loan_id = response.json()["id"]
 
     issued = action(client, coordinator, loan_id, "issue")
-    assert issued.status_code == 200 and issued.json()["issued_at"] is not None
+    assert issued.status_code == 200 and issued.json()["decided_at"] is not None
     assert available(client, alice, camera_id) is False
 
     returned = action(client, coordinator, loan_id, "return")
@@ -78,7 +78,8 @@ def test_student_cannot_issue_or_return(client, alice, camera_id):
 def test_other_student_cannot_cancel(client, alice, bob, camera_id):
     loan_id = request(client, alice, camera_id).json()["id"]
     assert action(client, bob, loan_id, "cancel").status_code == 403
-    assert action(client, alice, loan_id, "cancel").json()["status"] == "cancelled"
+    assert action(client, alice, loan_id, "cancel").status_code == 204
+    assert client.get("/loans/me", headers=alice).json() == []
 
 
 def test_invalid_transitions_rejected(client, coordinator, alice, camera_id):
@@ -97,7 +98,7 @@ def test_my_loans_only_shows_own(client, alice, bob, camera_id):
 def test_coordinator_filters_loans_by_status(client, coordinator, alice, bob, camera_id):
     request(client, alice, camera_id)
     action(client, coordinator, request(client, bob, camera_id).json()["id"], "reject")
-    assert [l["borrower"]["username"] for l in client.get("/loans?status=requested", headers=coordinator).json()] == ["alice"]
+    assert [l["borrower"]["full_name"] for l in client.get("/loans?status=requested", headers=coordinator).json()] == ["alice"]
 
 
 def test_equipment_with_history_cannot_be_deleted(client, coordinator, alice, camera_id):
@@ -107,3 +108,21 @@ def test_equipment_with_history_cannot_be_deleted(client, coordinator, alice, ca
 
 def test_request_missing_equipment(client, alice):
     assert request(client, alice, 999999).status_code == 404
+
+
+def retire(client, coordinator, equipment_id):
+    return client.patch(f"/equipment/{equipment_id}", json={"is_active": False}, headers=coordinator)
+
+
+def test_retired_unit_is_hidden_and_cannot_be_borrowed(client, coordinator, alice, bob, camera_id):
+    loan_id = request(client, alice, camera_id).json()["id"]
+    assert retire(client, coordinator, camera_id).status_code == 200
+    assert client.get("/equipment", headers=alice).json() == []
+    assert available(client, alice, camera_id) is False
+    assert request(client, bob, camera_id).status_code == 409
+    assert action(client, coordinator, loan_id, "issue").status_code == 409
+
+
+def test_unit_on_loan_cannot_be_retired(client, coordinator, alice, camera_id):
+    action(client, coordinator, request(client, alice, camera_id).json()["id"], "issue")
+    assert retire(client, coordinator, camera_id).status_code == 409

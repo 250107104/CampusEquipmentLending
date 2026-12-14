@@ -5,7 +5,7 @@ its own connection (the app's normal get_db), so the data is committed for real 
 """
 
 from concurrent.futures import ThreadPoolExecutor
-from threading import Barrier
+from threading import Barrier, BrokenBarrierError
 
 import pytest
 from fastapi.testclient import TestClient
@@ -15,6 +15,7 @@ from app.db import SessionLocal, engine
 from app.main import app
 from app.models import Equipment, Loan, User
 from app.security import create_access_token
+from app.services import loans as loan_service
 
 THREADS = 8  # below the engine's default pool size + overflow (15)
 
@@ -23,9 +24,9 @@ THREADS = 8  # below the engine's default pool size + overflow (15)
 def committed_data():
     """Commit a coordinator, THREADS students and one unit; wipe the tables afterwards."""
     with SessionLocal() as session:
-        coordinator = User(email="coord@example.com", username="coord", password_hash="x", role="coordinator")
-        students = [User(email=f"s{i}@example.com", username=f"s{i}", password_hash="x") for i in range(THREADS)]
-        camera = Equipment(name="Camera", category="Camera", serial_number="CAM-RACE")
+        coordinator = User(email="coord@example.com", full_name="Coord", password_hash="x", role="coordinator")
+        students = [User(email=f"s{i}@example.com", full_name=f"Student {i}", password_hash="x") for i in range(THREADS)]
+        camera = Equipment(name="Camera", category="Camera", inventory_code="CAM-RACE")
         session.add_all([coordinator, *students, camera])
         session.commit()
         data = {
@@ -55,7 +56,7 @@ def run_at_once(calls):
 def test_concurrent_issues_of_one_unit_allow_exactly_one(committed_data):
     camera_id = committed_data["camera_id"]
     with SessionLocal() as session:
-        loans = [Loan(equipment_id=camera_id, borrower_id=sid) for sid in committed_data["student_ids"]]
+        loans = [Loan(equipment_id=camera_id, user_id=sid) for sid in committed_data["student_ids"]]
         session.add_all(loans)
         session.commit()
         loan_ids = [loan.id for loan in loans]
@@ -75,3 +76,30 @@ def test_concurrent_duplicate_requests_allow_exactly_one(committed_data):
     codes = run_at_once([lambda c: c.post("/loans", json=body, headers=student)] * THREADS)
 
     assert codes == [201] + [409] * (THREADS - 1)
+
+
+def test_concurrent_issue_and_cancel_allow_exactly_one(committed_data, monkeypatch):
+    with SessionLocal() as session:
+        loan = Loan(equipment_id=committed_data["camera_id"], user_id=committed_data["student_ids"][0])
+        session.add(loan)
+        session.commit()
+        loan_id = loan.id
+
+    # Hold both requests between reading the status and writing it, so they overlap on every run.
+    both_read = Barrier(2)
+    check_status = loan_service._require_status
+
+    def check_then_wait(*args):
+        check_status(*args)
+        try:
+            both_read.wait(timeout=1)
+        except BrokenBarrierError:  # the other request is blocked on the row lock, which is what we want
+            pass
+
+    monkeypatch.setattr(loan_service, "_require_status", check_then_wait)
+    codes = run_at_once([
+        lambda c: c.post(f"/loans/{loan_id}/issue", headers=committed_data["coordinator"]),
+        lambda c: c.post(f"/loans/{loan_id}/cancel", headers=committed_data["students"][0]),
+    ])
+
+    assert codes in ([200, 409], [204, 404])  # whichever got the row lock first

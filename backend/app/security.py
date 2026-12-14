@@ -4,6 +4,7 @@ from datetime import datetime, timedelta, timezone
 
 import jwt
 from pwdlib import PasswordHash
+from pwdlib.exceptions import UnknownHashError
 
 from app.config import settings
 
@@ -15,7 +16,10 @@ def hash_password(password: str) -> str:
 
 
 def verify_password(password: str, stored_hash: str) -> bool:
-    return password_hash.verify(password, stored_hash)
+    try:
+        return password_hash.verify(password, stored_hash)
+    except UnknownHashError:  # seeded accounts hold "!" instead of a hash
+        return False
 
 
 def create_access_token(user_id: int) -> str:
