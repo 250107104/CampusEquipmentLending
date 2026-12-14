@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="SDU Campus Equipment — browse the catalogue, request equipment and track your loans." />
+  <meta name="theme-color" content="#050914" />
+  <title>Not found · SDU Campus Equipment</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Sora:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+  <script>
+    /* Тема применяется до отрисовки страницы, чтобы не было «вспышки» */
+    try { document.documentElement.dataset.theme = localStorage.getItem('sdu.theme') || 'dark'; } catch (e) {}
+  </script>
+</head>
+<body>
+  <main class="main" id="main">
+    <div class="notfound">
+      <p class="notfound__code" aria-hidden="true">404</p>
+      <h1>This shelf is empty</h1>
+      <p class="muted">The page you are looking for was moved or never existed.</p>
+      <a href="catalogue.html" class="btn btn--primary">Back to catalogue</a>
+    </div>
+  </main>
+</body>
+</html>
