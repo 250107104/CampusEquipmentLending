@@ -57,6 +57,7 @@
     return `
       <article class="tag-card tag-card--${esc(item.status)}" data-cat="${esc(item.category)}" style="--i:${i}">
         <div class="tag-card__media">
+          ${item.imageUrl ? `<img class="tag-card__photo" src="${esc(item.imageUrl)}" alt="${esc(item.name)}" loading="lazy" onerror="this.remove()">` : ''}
           <span class="tag-card__asset">${esc(item.assetTag)}</span>
           ${stamp(item.status)}
           ${icon(iconFor(item.category), 'tag-card__icon')}

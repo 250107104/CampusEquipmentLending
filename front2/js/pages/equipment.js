@@ -23,6 +23,7 @@
       <div class="detail">
         <article class="detail__main glass tag-card--${esc(item.status)}" data-cat="${esc(item.category)}">
           <div class="tag-card__media detail__media">
+            ${item.imageUrl ? `<img class="tag-card__photo" src="${esc(item.imageUrl)}" alt="${esc(item.name)}">` : ''}
             <span class="tag-card__asset">${esc(item.assetTag)}</span>
             ${stamp(item.status, 'lg')}
             ${icon(iconFor(item.category), 'tag-card__icon')}
