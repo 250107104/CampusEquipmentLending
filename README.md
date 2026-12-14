@@ -181,7 +181,7 @@ Migrations run on every start, so a merged migration reaches Neon with the next 
 
 | Member | Primary responsibility | Main contributions |
 |---|---|---|
-| Student 1 | Models, migrations, ERD, DB tests | |
+| Student 1 | Models, migrations, ERD, DB tests | PostgreSQL schema (users, equipment, loans) with SQLAlchemy 2.x models and relationships; Alembic migrations; ERD; demo data for 47 equipment units; 14 database-layer tests |
 | Student 2 | Backend CRUD, business rules, API tests | |
 | Student 3 | Frontend pages, styling, accessibility | |
 | Student 4 | Frontend–API integration, UI states, README | Fetch API, JWT login/registration, real catalogue and loan workflow, manual integration checks, separate test database and test run, documentation |
