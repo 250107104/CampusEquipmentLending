@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="TAGOUT — campus equipment lending: browse the catalogue, request kit, track your loans." />
+  <meta name="theme-color" content="#f3eee4" />
+  <title>Add equipment · TAGOUT</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+  <script>
+    /* Тема применяется до отрисовки, чтобы не было «вспышки» светлой темы */
+    try {
+      var t = localStorage.getItem('tagout.theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+      document.documentElement.dataset.theme = t;
+    } catch (e) {}
+  </script>
+</head>
+<body class="page-hidden">
+  <a href="#main" class="skip-link">Skip to content</a>
+
+  <div class="app">
+    <header class="topbar">
+      <a href="catalogue.html" class="brand" aria-label="TAGOUT home">
+        <span class="brand__mark" aria-hidden="true">◢</span>
+        <span class="brand__word">TAG<b>OUT</b></span>
+      </a>
+
+      <nav class="nav" aria-label="Main">
+        <ul>
+          <li>
+            <a href="catalogue.html" class="nav__link"><span class="nav__icon" aria-hidden="true">▦</span><span class="nav__text">Catalogue</span></a>
+          </li>
+          <li>
+            <a href="my-loans.html" class="nav__link"><span class="nav__icon" aria-hidden="true">⇄</span><span class="nav__text">My loans</span></a>
+          </li>
+          <li data-coordinator-only hidden>
+            <a href="requests.html" class="nav__link"><span class="nav__icon" aria-hidden="true">✓</span><span class="nav__text">Requests</span></a>
+          </li>
+          <li data-coordinator-only hidden>
+            <a href="manage.html" class="nav__link" aria-current="page"><span class="nav__icon" aria-hidden="true">✎</span><span class="nav__text">Inventory</span></a>
+          </li>
+        </ul>
+      </nav>
+
+      <div class="topbar__user">
+        <button type="button" class="icon-btn" id="theme-toggle" aria-pressed="false" aria-label="Dark mode"><span aria-hidden="true">☀</span></button>
+        <span class="user-chip">
+          <span class="user-chip__avatar" id="user-initials" aria-hidden="true"></span>
+          <span class="user-chip__text">
+            <span class="user-chip__name" id="user-name"></span>
+            <span class="role" id="user-role"></span>
+          </span>
+        </span>
+        <button type="button" class="btn btn--ghost btn--sm" id="logout">Sign out</button>
+      </div>
+    </header>
+
+    <main id="main" class="main" tabindex="-1">
+      <nav aria-label="Breadcrumb" class="crumbs">
+        <ol>
+          <li><a href="manage.html">Inventory</a></li>
+          <li aria-current="page" id="crumb-current">New item</li>
+        </ol>
+      </nav>
+
+      <header class="page-head">
+        <div>
+          <p class="eyebrow">Coordinator</p>
+          <h1 id="form-title">Add equipment</h1>
+        </div>
+      </header>
+
+      <div class="form-layout">
+        <form class="panel stack" id="equipment-form" novalidate>
+          <!-- Сводка ошибок: получает фокус при неудачной отправке -->
+          <div class="alert alert--error" id="error-summary" role="alert" tabindex="-1" hidden></div>
+
+          <div class="form-grid">
+            <div class="field">
+              <label for="assetTag" class="field__label">Asset tag <span class="field__req" aria-hidden="true">*</span></label>
+              <p class="field__hint" id="assetTag-hint">Printed on the sticker, e.g. CAM-0042</p>
+              <input id="assetTag" name="assetTag" class="mono upper" required autocomplete="off" spellcheck="false" aria-describedby="assetTag-hint" />
+            </div>
+            <div class="field">
+              <label for="name" class="field__label">Name <span class="field__req" aria-hidden="true">*</span></label>
+              <input id="name" name="name" required autocomplete="off" />
+            </div>
+            <div class="field">
+              <label for="category" class="field__label">Category <span class="field__req" aria-hidden="true">*</span></label>
+              <select id="category" name="category" required>
+                <option value="">Choose…</option>
+                <option>Camera</option>
+                <option>Laptop</option>
+                <option>Audio</option>
+                <option>Lighting</option>
+                <option>VR</option>
+                <option>Projector</option>
+                <option>Tripod</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="location" class="field__label">Location <span class="field__req" aria-hidden="true">*</span></label>
+              <p class="field__hint" id="location-hint">Room or desk where it is picked up</p>
+              <input id="location" name="location" required aria-describedby="location-hint" />
+            </div>
+          </div>
+
+          <fieldset class="radio-cards" id="condition">
+            <legend class="field__label">Condition <span class="field__req" aria-hidden="true">*</span></legend>
+          <label class="radio-card">
+            <input type="radio" name="condition" value="new" />
+            <span>new</span>
+          </label>
+          <label class="radio-card">
+            <input type="radio" name="condition" value="good" checked />
+            <span>good</span>
+          </label>
+          <label class="radio-card">
+            <input type="radio" name="condition" value="fair" />
+            <span>fair</span>
+          </label>
+          <label class="radio-card">
+            <input type="radio" name="condition" value="worn" />
+            <span>worn</span>
+          </label>
+          </fieldset>
+
+          <div class="field">
+            <label for="description" class="field__label">Description</label>
+            <p class="field__hint" id="description-hint">What's in the kit, accessories, notes</p>
+            <textarea id="description" name="description" rows="4" aria-describedby="description-hint"></textarea>
+          </div>
+
+          <div class="form-actions">
+            <a href="manage.html" class="btn btn--ghost">Cancel</a>
+            <button type="submit" class="btn btn--primary" id="submit-btn">Add to catalogue</button>
+          </div>
+        </form>
+
+        <!-- Живое превью бирки -->
+        <aside class="preview" aria-label="Preview">
+          <p class="eyebrow">Live preview</p>
+          <div class="tag-card tag-card--available" aria-hidden="true">
+            <div class="tag-card__top">
+              <span class="tag-card__glyph" id="pv-glyph">◆</span>
+              <span class="tag-card__asset" id="pv-tag">ABC-0000</span>
+            </div>
+            <p class="tag-card__title" id="pv-name">Item name</p>
+            <p class="tag-card__meta"><span id="pv-category">Category</span><span>·</span><span id="pv-location">Location</span></p>
+            <div class="tag-card__perf"></div>
+            <div class="tag-card__bottom">
+              <span class="tag-card__cond">Condition: <strong id="pv-condition">good</strong></span>
+              <span class="stamp stamp--available stamp--md">Available</span>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </main>
+
+    <footer class="footer">
+      <span>TAGOUT · Campus Equipment Lending</span>
+      <span>One unit · one active loan · coordinator approves</span>
+    </footer>
+  </div>
+
+  <!-- Уведомления: aria-live зачитывает их скринридером -->
+  <div class="toasts" id="toasts" role="status" aria-live="polite"></div>
+
+  <!-- Общее окно подтверждения (Reject / Return / Delete) -->
+  <dialog class="dialog" id="action-dialog" aria-labelledby="dialog-title" aria-describedby="dialog-text">
+    <form class="dialog__body" id="dialog-form">
+      <h2 class="dialog__title" id="dialog-title"></h2>
+      <p class="dialog__text" id="dialog-text"></p>
+      <div class="field" id="dialog-note-field" hidden>
+        <label for="dialog-note" class="field__label" id="dialog-note-label"></label>
+        <textarea id="dialog-note" rows="3"></textarea>
+      </div>
+      <div class="dialog__actions">
+        <button type="button" class="btn btn--ghost" id="dialog-cancel">Cancel</button>
+        <button type="submit" class="btn btn--primary" id="dialog-confirm">Confirm</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="js/api.js"></script>
+  <script src="js/common.js"></script>
+  <script src="js/pages/equipment-form.js"></script>
+</body>
+</html>
