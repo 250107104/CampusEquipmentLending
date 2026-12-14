@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Log in · Campus Equipment Lending</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script type="module" src="js/login.js"></script>
+</head>
+<body>
+  <main class="auth-page">
+    <section class="card auth-card" aria-labelledby="login-title">
+      <h1 id="login-title">Log in</h1>
+      <form id="login-form" novalidate>
+        <label>Email
+          <input type="email" name="email" autocomplete="email" required>
+        </label>
+        <label>Password
+          <input type="password" name="password" autocomplete="current-password" required>
+        </label>
+        <p id="status" class="status" role="status" aria-live="polite"></p>
+        <button class="btn" type="submit">Log in</button>
+      </form>
+      <p class="auth-footer">Need an account? <a href="register.html">Register</a></p>
+    </section>
+  </main>
+</body>
+</html>
