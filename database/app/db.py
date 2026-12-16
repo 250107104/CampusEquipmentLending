@@ -1,10 +1,3 @@
-"""Подключение к базе.
-
-Использование в бэкенде:
-
-    with SessionLocal.begin() as session:   # commit / rollback автоматически
-        services.approve_issue(session, loan_id, coordinator_id)
-"""
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 
