@@ -1,7 +1,3 @@
-"""Начальные данные. Запуск: python -m app.seed
-
-Повторный запуск безопасен: уже существующие записи не дублируются и не меняются.
-"""
 import re
 
 from sqlalchemy import func, select
@@ -9,7 +5,6 @@ from sqlalchemy import func, select
 from app.db import SessionLocal
 from app.models import Equipment, User, UserRole
 
-# Пароль намеренно не задан: хэширует тот, кто делает вход.
 NO_PASSWORD = "!"
 
 USERS = [
@@ -17,7 +12,6 @@ USERS = [
     ("Ayana", "student@campus.test", UserRole.STUDENT),
 ]
 
-# (префикс кода, название, категория, количество единиц, описание)
 CATALOGUE = [
     ("CAM-CN250", "Canon EOS 250D", "Cameras", 3,
      "24.1 MP DSLR camera with 4K video and a vari-angle screen. "
@@ -67,12 +61,10 @@ CATALOGUE = [
 
 
 def image_path(name: str) -> str:
-    """'Canon EOS 250D' -> '/images/canon-eos-250d.jpg'"""
     return f"/images/{re.sub(r'[^a-z0-9]+', '-', name.lower()).strip('-')}.jpg"
 
 
 def equipment_units():
-    """Одна запись = одна физическая единица со своим инвентарным номером."""
     for prefix, name, category, count, description in CATALOGUE:
         for number in range(1, count + 1):
             yield Equipment(
