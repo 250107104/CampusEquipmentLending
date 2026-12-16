@@ -1,11 +1,3 @@
-"""Операции с базой. Бэкенд вызывает только эти функции.
-
-Функции НЕ делают commit: транзакцией управляет вызывающий код
-(with SessionLocal.begin() as session: ...).
-
-actor_id / coordinator_id / user_id бэкенд обязан брать из сессии входа,
-а не из тела запроса.
-"""
 from dataclasses import dataclass
 
 from sqlalchemy import exists, func, select
@@ -34,7 +26,6 @@ class Conflict(LendingError):
 EQUIPMENT_FIELDS = {"inventory_code", "name", "category", "description", "image_url", "is_active"}
 
 
-# ---------- внутренние помощники ----------
 
 def _require_coordinator(session: Session, user_id: int) -> User:
     user = session.get(User, user_id)
@@ -71,7 +62,6 @@ def _is_issued(session: Session, equipment_id: int) -> bool:
 
 
 def _flush(session: Session, message: str) -> None:
-    """Превращает нарушение ограничения в базе в понятную ошибку."""
     try:
         session.flush()
     except IntegrityError as error:
@@ -79,7 +69,6 @@ def _flush(session: Session, message: str) -> None:
         raise Conflict(message) from error
 
 
-# ---------- каталог ----------
 
 @dataclass(frozen=True)
 class CatalogueItem:
@@ -153,7 +142,6 @@ def update_equipment(
 
 
 def delete_equipment(session: Session, coordinator_id: int, equipment_id: int) -> None:
-    """Без истории удаляется совсем, с историей только скрывается из каталога."""
     _require_coordinator(session, coordinator_id)
     item = _lock_equipment(session, equipment_id)
     if _is_issued(session, equipment_id):
@@ -179,7 +167,6 @@ def delete_equipment(session: Session, coordinator_id: int, equipment_id: int) -
     session.flush()
 
 
-# ---------- займы ----------
 
 def _decide(loan: Loan, status: LoanStatus, coordinator_id: int) -> None:
     loan.status = status
@@ -204,7 +191,6 @@ def request_loan(session: Session, user_id: int, equipment_id: int) -> Loan:
 
 def approve_issue(session: Session, loan_id: int, coordinator_id: int) -> Loan:
     _require_coordinator(session, coordinator_id)
-    # Порядок блокировок всегда один: сначала вещь, потом заявка (без deadlock)
     equipment_id = session.scalar(select(Loan.equipment_id).where(Loan.id == loan_id))
     if equipment_id is None:
         raise NotFound("Заявка не найдена")
@@ -249,7 +235,6 @@ def approve_return(session: Session, loan_id: int, coordinator_id: int) -> Loan:
 
 
 def loan_history(session: Session, actor_id: int, user_id: int) -> list[Loan]:
-    """Студент видит только своё, координатор любого."""
     if actor_id != user_id:
         _require_coordinator(session, actor_id)
     query = (
@@ -264,7 +249,6 @@ def loan_history(session: Session, actor_id: int, user_id: int) -> list[Loan]:
 def loans_by_status(
     session: Session, coordinator_id: int, status: LoanStatus
 ) -> list[Loan]:
-    """Для панели координатора: новые заявки (REQUESTED) и выданные (ISSUED)."""
     _require_coordinator(session, coordinator_id)
     query = (
         select(Loan)
