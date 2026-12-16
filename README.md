@@ -183,7 +183,7 @@ Migrations run on every start, so a merged migration reaches Neon with the next 
 |---|---|---|
 | Student 1 | Models, migrations, ERD, DB tests | PostgreSQL schema (users, equipment, loans) with SQLAlchemy 2.x models and relationships; Alembic migrations; ERD; demo data for 47 equipment units; 14 database-layer tests |
 | Student 2 | Backend CRUD, business rules, API tests | FastAPI auth, equipment and loan endpoints; Pydantic validation; role and ownership checks; lending workflow with row locking against concurrent actions; API adapted to the shared database schema; API and concurrency tests (35 backend tests) |
-| Student 3 | Frontend pages, styling, accessibility | |
+| Student 3 | Frontend pages, styling, accessibility |9 HTML/CSS/JS pages (catalogue, loans, profile, coordinator requests and inventory, equipment form); blue design system with dark/light theme; form validation; responsive mobile layout; accessibility (labels, ARIA, keyboard navigation) |
 | Student 4 | Frontend–API integration, UI states, README | Fetch API, JWT login/registration, real catalogue and loan workflow, manual integration checks, separate test database and test run, documentation |
 
 ## AI-use statement
